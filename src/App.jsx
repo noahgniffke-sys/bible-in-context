@@ -10,6 +10,7 @@ import RouteErrorBoundary from './components/RouteErrorBoundary'
 import ScrollToTop from './components/ScrollToTop'
 import Layout from './components/Layout'
 import UpdateAvailableModal, { wasDismissed } from './components/UpdateAvailableModal'
+import StoryBiblePopup from './components/StoryBiblePopup'
 import { checkForUpdate } from './lib/versionCheck'
 import { hasStoredSession } from './lib/supabase'
 import { ensureDailyVerseNotification } from './lib/daily-verse-notification'
@@ -158,11 +159,19 @@ function AuthGate() {
   // someone with no session, including after they sign out.
   const signedIn = Boolean(user) || (loading && hasStoredSession())
 
-  if (!signedIn && !finishingSignIn && !readingPolicy) return <Login required />
+  if (!signedIn && !finishingSignIn && !readingPolicy) {
+    return (
+      <>
+        <Login required />
+        <StoryBiblePopup />
+      </>
+    )
+  }
 
   return (
     <>
       {user && <UpdatePrompt />}
+      {pathname === '/' && <StoryBiblePopup />}
       <ScrollToTop />
       <NotificationRouter />
       <Routes>
